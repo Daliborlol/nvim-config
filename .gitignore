@@ -1,0 +1,7 @@
+# Editor / OS noise
+*.swp
+*.swo
+*~
+.DS_Store
+
+# lazy-lock.json IS committed (it pins plugin versions) — do not ignore it.
