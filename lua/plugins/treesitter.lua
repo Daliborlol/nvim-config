@@ -20,12 +20,18 @@ return {
     -- and skips parsers already present + up-to-date, so it's cheap on later runs.
     local ensure = {
       "php", "phpdoc", "lua", "luadoc", "vim", "vimdoc", "bash",
-      "json", "jsonc", "yaml", "toml", "markdown", "markdown_inline",
+      "json", "yaml", "toml", "markdown", "markdown_inline",
       "python", "rust", "c", "cpp", "css", "html",
       "javascript", "typescript", "tsx", "haskell", "latex",
       "query", "diff", "git_config", "gitcommit", "regex",
     }
     require("nvim-treesitter").install(ensure)
+
+    -- jsonc has no dedicated parser on the `main` branch (it warned "skipping
+    -- unsupported language: jsonc" on every launch). Map the jsonc filetype to
+    -- the json parser so those files (tsconfig.json, VS Code settings, …) still
+    -- highlight.
+    vim.treesitter.language.register("json", "jsonc")
 
     -- `main` removed `highlight = { enable = true }`; start the highlighter per
     -- buffer on FileType. pcall because not every filetype has an installed parser
