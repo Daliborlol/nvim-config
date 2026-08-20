@@ -40,6 +40,13 @@ return {
       group = vim.api.nvim_create_augroup("ts_highlight", { clear = true }),
       callback = function(args)
         pcall(vim.treesitter.start, args.buf)
+        -- PHP's runtime indent script (GetPhpIndent) needs the legacy syntax
+        -- engine, which treesitter highlighting disables — it then returns 0
+        -- for every line (<CR> jumped to column 0). Use treesitter indent
+        -- instead for filetypes whose runtime indentexpr is syntax-based.
+        if args.match == "php" then
+          vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+        end
       end,
     })
   end,

@@ -13,8 +13,9 @@ return {
       { "<leader>g", group = "git (signs + status)" },
       { "<leader>d", group = "diagnostics / diffview" },
       { "<leader>o", group = "octo (github)" },
-      { "<leader>c", group = "code / git commits" },
+      { "<leader>c", group = "code / cargo / git commits" },
       { "<leader>m", group = "marks" },
+      { "<leader>y", group = "yank file path" },
     }
   end,
 }

@@ -2,7 +2,7 @@
 -- Plugin specs for the LSP layer. The actual wiring lives in lua/lsp/init.lua,
 -- which nvim-lspconfig's config() requires once everything is loaded.
 return {
-  -- Mason: installs LSP servers / formatters / linters into ~/.local/share/nvim-fresh/mason
+  -- Mason: installs LSP servers / formatters / linters into ~/.local/share/nvim/mason
   {
     "mason-org/mason.nvim",
     build = ":MasonUpdate",
@@ -58,7 +58,14 @@ return {
       "b0o/schemastore.nvim", -- jsonls schemas
     },
     config = function()
-      require "lsp"
+      -- Deferred one tick: running this inside the BufReadPre/BufNewFile event
+      -- that lazy-loads the plugin suppresses filetypedetect for the very first
+      -- buffer when it is a brand-new file (`nvim` then `:e new.lua` -> empty
+      -- filetype). Safe: vim.lsp.enable() re-fires FileType for existing
+      -- buffers, so nothing misses its LSP attach.
+      vim.schedule(function()
+        require "lsp"
+      end)
     end,
   },
 }

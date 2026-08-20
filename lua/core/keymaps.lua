@@ -22,6 +22,17 @@ map("n", "<Esc>", "<cmd>noh<CR>", { desc = "Clear search highlight" })
 map({ "n", "i", "v" }, "<C-s>", "<cmd>w<CR>", { desc = "Save file" })
 map("n", "<C-c>", "<cmd>%y+<CR>", { desc = "Copy whole file to clipboard" })
 
+-- === Copy (yank) current file path =======================================
+-- On <leader>y*, not <leader>c*: rust buffers map <leader>cr/cb/ct/ck to
+-- cargo commands (lua/plugins/rust.lua), which would shadow <leader>cr here.
+local function copy_path(mods)
+  local path = vim.fn.expand("%" .. mods)
+  vim.fn.setreg("+", path)
+  vim.notify("Copied: " .. path)
+end
+map("n", "<leader>yp", function() copy_path(":p") end, { desc = "Yank absolute file path" })
+map("n", "<leader>yr", function() copy_path(":.") end, { desc = "Yank relative file path" })
+
 -- === Number toggles (NvChad) =============================================
 map("n", "<leader>n", "<cmd>set nu!<CR>", { desc = "Toggle line number" })
 map("n", "<leader>rn", "<cmd>set rnu!<CR>", { desc = "Toggle relative number" })
