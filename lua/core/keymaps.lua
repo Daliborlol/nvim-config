@@ -62,3 +62,9 @@ map("x", "<leader>/", "gc", { desc = "Toggle comment", remap = true })
 map("n", "<leader>ds", vim.diagnostic.setloclist, { desc = "Diagnostics -> loclist" })
 
 -- NOTE: <leader>fm (format via conform) lives in lua/plugins/conform.lua.
+
+-- === Review tour (🧭 comments) inside an octo review — see core/review_tour.lua
+map("n", "<leader>ot", function() require("core.review_tour").toggle(false) end, { desc = "Octo: toggle review tour panel" })
+map("n", "<leader>oT", function() require("core.review_tour").open(true) end, { desc = "Octo: refetch review tour" })
+map("n", "]T", function() require("core.review_tour").step(1) end, { desc = "Review tour: next stop" })
+map("n", "[T", function() require("core.review_tour").step(-1) end, { desc = "Review tour: previous stop" })
