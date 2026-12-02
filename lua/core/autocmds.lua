@@ -20,3 +20,30 @@ vim.api.nvim_create_autocmd("BufReadPost", {
     end
   end,
 })
+
+-- octo.nvim creates unnamed swap-backed buffers and then names them
+-- ("octo/null" review placeholder, octo://... diff panes and PR buffers). If a
+-- previous nvim died uncleanly its swap files stay behind, and the rename
+-- raises E325 inside octo: `:Octo review start` aborts with an empty layout.
+-- SwapExists does not fire on renames, so mute the ATTENTION check (shortmess
+-- A) only while an unnamed buffer gets its first name. Opening real files with
+-- :e/:edit is unaffected.
+local swap_shortmess
+vim.api.nvim_create_autocmd("BufFilePre", {
+  group = aug("rename_ignore_stale_swap", { clear = true }),
+  callback = function(ev)
+    if vim.api.nvim_buf_get_name(ev.buf) == "" then
+      swap_shortmess = vim.o.shortmess
+      vim.opt.shortmess:append("A")
+    end
+  end,
+})
+vim.api.nvim_create_autocmd("BufFilePost", {
+  group = "rename_ignore_stale_swap",
+  callback = function()
+    if swap_shortmess then
+      vim.o.shortmess = swap_shortmess
+      swap_shortmess = nil
+    end
+  end,
+})
