@@ -39,6 +39,9 @@ return {
     vim.api.nvim_create_autocmd("FileType", {
       group = vim.api.nvim_create_augroup("ts_highlight", { clear = true }),
       callback = function(args)
+        -- VimTeX needs its own syntax engine for math detection, concealing and
+        -- text objects, and warns when treesitter owns highlighting.
+        if args.match == "tex" then return end
         pcall(vim.treesitter.start, args.buf)
         -- PHP's runtime indent script (GetPhpIndent) needs the legacy syntax
         -- engine, which treesitter highlighting disables — it then returns 0
