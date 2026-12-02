@@ -65,6 +65,39 @@ return {
     require("octo").setup(opts)
     pcall(vim.treesitter.language.register, "markdown", "octo")
 
+    -- use_local_fs registers a BufEnter "*" autocmd that syncs the review
+    -- layout to the entered file. It re-enters while octo itself is switching
+    -- windows/buffers:
+    --   * Layout:close() deletes the diff buffers -> BufEnter mid-teardown ->
+    --     recover_layout -> `vsp` -> E242 ("Can't split a window while closing
+    --     another") after every review submit/close.
+    --   * Layout:set_current_file() puts the local file in the right pane ->
+    --     BufEnter -> loads the same file again inside that autocmd, where the
+    --     non-nested `filetype detect` prints "No matching autocommands:
+    --     filetypedetect BufRead" once per pane (hit-enter prompt).
+    -- Skip the sync while octo is already changing the layout.
+    local octo = require("octo")
+    local Layout = require("octo.reviews.layout").Layout
+    local busy = 0
+    for _, name in ipairs { "close", "set_current_file" } do
+      local orig = Layout[name]
+      Layout[name] = function(...)
+        busy = busy + 1
+        local res = { pcall(orig, ...) }
+        busy = busy - 1
+        if not res[1] then
+          error(res[2], 0)
+        end
+        return unpack(res, 2)
+      end
+    end
+    local orig_update = octo.update_layout_for_current_file
+    octo.update_layout_for_current_file = function(...)
+      if busy == 0 then
+        return orig_update(...)
+      end
+    end
+
     -- FALLBACK (commented out): only enable if a review diff pane renders flat.
     -- vim.api.nvim_create_autocmd("BufWinEnter", {
     --   group = vim.api.nvim_create_augroup("octo_review_highlight", { clear = true }),
